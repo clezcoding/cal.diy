@@ -1,0 +1,15 @@
+:80 {
+	@health path /healthz
+	handle @health {
+		respond "OK" 200
+	}
+
+	@api path /api/v2 /api/v2/*
+	handle @api {
+		reverse_proxy calcom-api:80
+	}
+
+	handle {
+		reverse_proxy calcom:3000
+	}
+}
