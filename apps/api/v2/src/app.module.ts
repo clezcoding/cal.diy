@@ -7,6 +7,7 @@ import { seconds, ThrottlerModule } from "@nestjs/throttler";
 import { SentryGlobalFilter, SentryModule } from "@sentry/nestjs/setup";
 import { AppController } from "./app.controller";
 import appConfig from "@/config/app";
+import { getEnv } from "@/env";
 import { CustomThrottlerGuard } from "@/lib/throttler-guard";
 import { AppLoggerMiddleware } from "@/middleware/app.logger.middleware";
 import { RedirectsMiddleware } from "@/middleware/app.redirects.middleware";
@@ -24,6 +25,14 @@ import { RedisModule } from "@/modules/redis/redis.module";
 import { RedisService } from "@/modules/redis/redis.service";
 import { VercelWebhookController } from "@/vercel-webhook.controller";
 
+const getBullRedisUrl = (): string => {
+  const redisUrl = getEnv("REDIS_URL");
+  if (getEnv("REDIS_TLS_ENABLED", "false") === "true") {
+    return `${redisUrl}?tls=true`;
+  }
+  return redisUrl;
+};
+
 @Module({
   imports: [
     SentryModule.forRoot(),
@@ -35,7 +44,7 @@ import { VercelWebhookController } from "@/vercel-webhook.controller";
 
     RedisModule,
     BullModule.forRoot({
-      redis: `${process.env.REDIS_URL}${process.env.NODE_ENV === "production" ? "?tls=true" : ""}`,
+      redis: getBullRedisUrl(),
     }),
     ThrottlerModule.forRootAsync({
       imports: [RedisModule],

@@ -26,7 +26,20 @@ services:
       retries: 10
 
   calcom:
-    image: ${CALCOM_IMAGE:-calcom.docker.scarf.sh/calcom/cal.diy}
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        NEXT_PUBLIC_WEBAPP_URL: ${CAL_URL:?}
+        NEXT_PUBLIC_API_V2_URL: ${CAL_URL:?}/api/v2
+        NEXT_PUBLIC_LICENSE_CONSENT: agree
+        NEXT_PUBLIC_WEBSITE_TERMS_URL: ""
+        NEXT_PUBLIC_WEBSITE_PRIVACY_POLICY_URL: ""
+        NEXT_PUBLIC_SINGLE_ORG_SLUG: ""
+        ORGANIZATIONS_ENABLED: "false"
+        CALCOM_TELEMETRY_DISABLED: "1"
+        DATABASE_URL: postgresql://build:build@127.0.0.1:5432/build
+        CSP_POLICY: ""
     restart: unless-stopped
     depends_on:
       database:
@@ -96,6 +109,7 @@ services:
       DATABASE_WRITE_WORKER_POOL_MAX: "2"
       USE_POOL: "true"
       REDIS_URL: redis://redis:6379
+      REDIS_TLS_ENABLED: "false"
       NEXTAUTH_SECRET: ${SERVICE_BASE64_64_NEXTAUTH}
       JWT_SECRET: ${SERVICE_BASE64_64_JWT}
       CALENDSO_ENCRYPTION_KEY: ${SERVICE_BASE64_32_CALENDSO}
