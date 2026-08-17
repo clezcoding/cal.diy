@@ -38,7 +38,7 @@ services:
         NEXT_PUBLIC_SINGLE_ORG_SLUG: ""
         ORGANIZATIONS_ENABLED: "false"
         CALCOM_TELEMETRY_DISABLED: "1"
-        DATABASE_URL: postgresql://build:build@127.0.0.1:5432/build
+        DATABASE_URL: postgresql://caldiy:${SERVICE_PASSWORD_POSTGRES}@database:5432/calendso
         CSP_POLICY: ""
     restart: unless-stopped
     depends_on:
@@ -57,7 +57,7 @@ services:
       NEXTAUTH_SECRET: ${SERVICE_BASE64_64_NEXTAUTH}
       ALLOWED_HOSTNAMES: '"${CAL_HOST:?}"'
       CALENDSO_ENCRYPTION_KEY: ${SERVICE_BASE64_32_CALENDSO}
-      CALCOM_SERVICE_ACCOUNT_ENCRYPTION_KEY: ${SERVICE_BASE64_32_SERVICE_ACCOUNT}
+      CALCOM_SERVICE_ACCOUNT_ENCRYPTION_KEY: ${SERVICE_HEX_32_SERVICEACCOUNT}
       CRON_API_KEY: ${SERVICE_HEX_32_CRON}
       CRON_ENABLE_APP_SYNC: "false"
       CALCOM_TELEMETRY_DISABLED: "1"
@@ -84,8 +84,8 @@ services:
       context: .
       dockerfile: apps/api/v2/Dockerfile
       args:
-        DATABASE_URL: postgresql://build:build@127.0.0.1:5432/build
-        DATABASE_DIRECT_URL: postgresql://build:build@127.0.0.1:5432/build
+        DATABASE_URL: postgresql://caldiy:${SERVICE_PASSWORD_POSTGRES}@database:5432/calendso
+        DATABASE_DIRECT_URL: postgresql://caldiy:${SERVICE_PASSWORD_POSTGRES}@database:5432/calendso
     restart: unless-stopped
     depends_on:
       database:
@@ -113,7 +113,7 @@ services:
       NEXTAUTH_SECRET: ${SERVICE_BASE64_64_NEXTAUTH}
       JWT_SECRET: ${SERVICE_BASE64_64_JWT}
       CALENDSO_ENCRYPTION_KEY: ${SERVICE_BASE64_32_CALENDSO}
-      CALCOM_SERVICE_ACCOUNT_ENCRYPTION_KEY: ${SERVICE_BASE64_32_SERVICE_ACCOUNT}
+      CALCOM_SERVICE_ACCOUNT_ENCRYPTION_KEY: ${SERVICE_HEX_32_SERVICEACCOUNT}
       API_KEY_PREFIX: cal_
       IS_E2E: "false"
       IS_TEAM_BILLING_ENABLED: "false"
